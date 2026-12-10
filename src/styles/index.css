@@ -271,8 +271,8 @@ section.relative.w-full.overflow-hidden { isolation:isolate; margin:16px auto 0;
 section.relative.w-full.overflow-hidden h1 { color:#fff; font-weight:800; }
 section.relative.w-full.overflow-hidden h1::after { content:''; display:block; width:64px; height:4px; border-radius:4px; background:#e6c36d; margin-top:20px; }
 section.relative.w-full.overflow-hidden a.group { border-radius:18px; }
-section.relative.w-full.overflow-hidden a[href='/submit'] { background:#d9f99d; color:#143d2d; }
-section.relative.w-full.overflow-hidden a[href='/submit'] span,section.relative.w-full.overflow-hidden a[href='/submit'] svg { color:#143d2d; }
+section.relative.w-full.overflow-hidden a[href$='/submit'] { background:#d9f99d; color:#143d2d; }
+section.relative.w-full.overflow-hidden a[href$='/submit'] span,section.relative.w-full.overflow-hidden a[href$='/submit'] svg { color:#143d2d; }
 section[aria-labelledby='stats-heading'] { background:#eaf4ee; border-color:var(--civic-line); }
 section[aria-labelledby='stats-heading'] dl > div { background:#fff; border:1px solid var(--civic-line); border-radius:18px; box-shadow:var(--civic-shadow); }
 section[aria-labelledby='how-heading'] li { border-top:3px solid #a6d6bd; }

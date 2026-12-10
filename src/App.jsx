@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { HashRouter } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { ComplaintProvider } from './context/ComplaintContext';
@@ -12,12 +12,12 @@ export function App() {
     <LanguageProvider>
       <AuthProvider>
         <ComplaintProvider>
-          <BrowserRouter>
+          <HashRouter>
             <ScrollToTop />
             <MainLayout>
               <AppRoutes />
             </MainLayout>
-          </BrowserRouter>
+          </HashRouter>
         </ComplaintProvider>
       </AuthProvider>
     </LanguageProvider>
