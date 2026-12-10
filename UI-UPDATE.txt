@@ -1,0 +1,1 @@
+Visual refresh applied to source CSS and existing compiled CSS. Original React logic and data unchanged. Run npm install then npm run dev for source development, or serve dist with SPA fallback. Browser and runtime testing not performed. node_modules omitted for portability.

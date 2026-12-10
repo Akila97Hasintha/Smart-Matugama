@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   SMART MATHUGAMA – Design system
+   Spacing: 4px steps (4/8/12/16/24/32/48/64)
+   Card padding: 16px mobile, 24px from sm
+   Radius: 6 badge · 8 button/input · 12 card · full pill/avatar
+   Touch target: 44px minimum
+   ========================================================= */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 text-ink antialiased font-sans text-base;
+    font-family: 'Inter', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3, h4 {
+    @apply text-ink;
+    line-height: 1.25;
+  }
+
+  /* ---------- Sinhala typography ---------- */
+  :lang(si) {
+    font-family: 'Noto Sans Sinhala', 'Inter', system-ui, sans-serif;
+  }
+  :lang(si) body {
+    line-height: 1.75;
+  }
+  :lang(si) h1,
+  :lang(si) h2 {
+    line-height: 1.4;
+  }
+  :lang(si) h3,
+  :lang(si) h4 {
+    line-height: 1.5;
+  }
+  /* Uppercase + letter-spacing break Sinhala conjuncts; tight leading clips vowel signs */
+  :lang(si) .uppercase {
+    text-transform: none;
+  }
+  :lang(si) [class*="tracking-"] {
+    letter-spacing: 0;
+  }
+  :lang(si) .leading-none,
+  :lang(si) .leading-tight,
+  :lang(si) .leading-snug {
+    line-height: 1.45;
+  }
+  /* English/IDs inside Sinhala pages keep their own rhythm */
+  :lang(si) .font-mono {
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- Focus ---------- */
+  :focus-visible {
+    outline: 3px solid #006B45;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #FDE68A;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Layout ---------- */
+  .page-container {
+    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10;
+  }
+  .page-container-narrow {
+    @apply max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10;
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    @apply bg-white rounded-xl border border-slate-200 shadow-card p-4 sm:p-6;
+  }
+  .card-flat {
+    @apply bg-white rounded-xl border border-slate-200 p-4 sm:p-6;
+  }
+  .card-interactive {
+    @apply card text-left w-full transition hover:border-primary/40 hover:shadow-md cursor-pointer;
+  }
+  .panel {
+    /* Inner grouped area inside a card */
+    @apply rounded-lg bg-slate-50 border border-slate-200 p-4;
+  }
+
+  /* ---------- Typography helpers ---------- */
+  .page-title {
+    @apply text-[1.75rem] sm:text-4xl font-bold text-ink;
+  }
+  .section-title {
+    @apply text-2xl sm:text-3xl font-bold text-ink;
+  }
+  .card-title {
+    @apply text-lg font-semibold text-ink;
+  }
+  .lead {
+    @apply text-base text-ink-muted;
+  }
+  .eyebrow {
+    @apply inline-block text-sm font-semibold text-primary;
+  }
+  .meta {
+    @apply text-caption text-ink-subtle;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-lg
+      text-base font-semibold transition-colors select-none
+      disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-lg {
+    @apply min-h-[48px] px-6;
+  }
+  .btn-sm {
+    /* Still 44px tall: only tighter horizontal padding / text */
+    @apply px-3 text-sm;
+  }
+  .btn-icon {
+    @apply inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg
+      text-ink-muted hover:text-ink hover:bg-slate-100 transition-colors;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-hover active:bg-primary-dark;
+  }
+  .btn-secondary {
+    @apply btn bg-white text-ink border border-slate-300 hover:bg-slate-50 hover:border-slate-400;
+  }
+  .btn-ghost {
+    @apply btn text-primary hover:bg-primary-50;
+  }
+  .btn-danger {
+    @apply btn bg-red-700 text-white hover:bg-red-800;
+  }
+  .btn-warning {
+    @apply btn bg-amber-700 text-white hover:bg-amber-800;
+  }
+  .link {
+    @apply font-semibold text-primary underline underline-offset-2 hover:text-primary-dark;
+  }
+
+  /* ---------- Forms ---------- */
+  .field-label {
+    @apply block text-sm font-semibold text-ink mb-1.5;
+  }
+  .field-hint {
+    @apply text-sm text-ink-muted mt-1.5;
+  }
+  .field-error {
+    @apply text-sm font-medium text-red-700 mt-1.5 flex items-start gap-1.5;
+  }
+  .input {
+    @apply block w-full min-h-[48px] px-4 rounded-lg border border-slate-400 bg-white
+      text-base text-ink placeholder:text-slate-500
+      focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30
+      aria-[invalid=true]:border-red-600;
+  }
+  .input-with-icon {
+    @apply pl-11;
+  }
+  .select {
+    @apply input pr-10 appearance-none bg-no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%234B5563' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+  }
+  .textarea {
+    @apply input py-3 min-h-[120px];
+  }
+  .checkbox {
+    @apply w-5 h-5 shrink-0 rounded border-slate-400 accent-primary;
+  }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-sm font-medium whitespace-nowrap;
+  }
+
+  /* ---------- Alerts ---------- */
+  .alert {
+    @apply flex items-start gap-3 rounded-lg border p-4 text-sm;
+  }
+  .alert-info {
+    @apply alert bg-primary-50 border-primary/30 text-primary-800;
+  }
+  .alert-warning {
+    @apply alert bg-amber-50 border-amber-300 text-amber-900;
+  }
+  .alert-error {
+    @apply alert bg-red-50 border-red-300 text-red-800;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Legacy helpers kept for compatibility */
+.transition-smooth {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-panel {
+  background: rgba(255, 255, 255, 0.95);
+}
+.glass-banner {
+  background: #006B45;
+}
+
+/* Smart Mathugama — civic portal visual refresh */
+:root { --civic-green:#087452; --civic-dark:#103d31; --civic-line:#dce8e2; --civic-shadow:0 8px 28px rgba(18,63,46,.065); }
+body { background:#f4f8f6; color:#18332b; }
+.page-container,.page-container-narrow { padding-top:2rem; padding-bottom:3rem; }
+.card,.card-flat,.card-interactive { border:1px solid var(--civic-line); border-radius:20px; box-shadow:var(--civic-shadow); }
+.card-interactive { transition:transform .2s,box-shadow .2s,border-color .2s; }
+.card-interactive:hover { transform:translateY(-3px); border-color:#80bba6; box-shadow:0 14px 32px #103d3114; }
+.panel { background:#f3f8f5; border-color:var(--civic-line); border-radius:14px; }
+.page-title,.section-title { color:var(--civic-dark); }
+.page-title { font-weight:800; }
+.eyebrow { background:#e3f3eb; padding:5px 12px; border-radius:30px; }
+.btn,.btn-primary,.btn-secondary,.btn-ghost,.btn-danger,.btn-warning { border-radius:12px; transition:background .2s,box-shadow .2s,transform .2s; }
+.btn-primary { background:linear-gradient(135deg,#087452,#07533d); box-shadow:0 5px 14px #08745225; }
+.btn-primary:hover { background:#064b37; box-shadow:0 8px 20px #08745235; }
+.btn-secondary { border-color:#c9dcd2; }
+.input,.select,.textarea { border-color:#b9cec3; border-radius:12px; background-color:#fcfefd; transition:border-color .2s,box-shadow .2s; }
+.input:focus,.select:focus,.textarea:focus { border-color:#087452; box-shadow:0 0 0 3px #08745220; }
+.badge { border-radius:999px; padding:4px 10px; }
+.alert { border-radius:14px; }
+header.sticky { background:rgba(255,255,255,.97); box-shadow:0 4px 24px #103d310a; border-color:var(--civic-line); }
+header nav a { border-radius:8px 8px 0 0; }
+header nav a[aria-current=page] { background:#edf7f1; }
+nav.fixed.bottom-0 { box-shadow:0 -5px 25px #103d3112; border-color:var(--civic-line); }
+nav.fixed.bottom-0 a[aria-current=page] { background:#e9f6ef; }
+section.relative.w-full.overflow-hidden { isolation:isolate; margin:16px auto 0; width:calc(100% - 32px); max-width:1440px; border-radius:28px; box-shadow:0 16px 40px #103d3122; }
+section.relative.w-full.overflow-hidden h1 { color:#fff; font-weight:800; }
+section.relative.w-full.overflow-hidden h1::after { content:''; display:block; width:64px; height:4px; border-radius:4px; background:#e6c36d; margin-top:20px; }
+section.relative.w-full.overflow-hidden a.group { border-radius:18px; }
+section.relative.w-full.overflow-hidden a[href='/submit'] { background:#d9f99d; color:#143d2d; }
+section.relative.w-full.overflow-hidden a[href='/submit'] span,section.relative.w-full.overflow-hidden a[href='/submit'] svg { color:#143d2d; }
+section[aria-labelledby='stats-heading'] { background:#eaf4ee; border-color:var(--civic-line); }
+section[aria-labelledby='stats-heading'] dl > div { background:#fff; border:1px solid var(--civic-line); border-radius:18px; box-shadow:var(--civic-shadow); }
+section[aria-labelledby='how-heading'] li { border-top:3px solid #a6d6bd; }
+table { border-collapse:separate; border-spacing:0; }
+thead { background:#edf5f0; }
+tbody tr:hover { background:#f3faf6; }
+footer { border-top:1px solid var(--civic-line); }
+@media(max-width:767px) { section.relative.w-full.overflow-hidden { width:calc(100% - 20px); margin-top:10px; border-radius:20px; } .card,.card-flat,.card-interactive { border-radius:16px; } header.sticky .h-18 { gap:6px; } header.sticky .h-18 > div:first-child { min-width:0; } header.sticky .h-18 > div:first-child > a:nth-of-type(2) { display:none; } header.sticky .h-18 > div:first-child > div[aria-hidden=true] { display:none; } }
+@media(prefers-reduced-motion:reduce) { .card-interactive:hover { transform:none; } }
