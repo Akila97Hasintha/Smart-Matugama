@@ -1,6 +1,8 @@
 import React from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import { defaultDashboardFor } from '../data/roles';
 
 // Public Pages
 import { HomePage } from '../pages/public/HomePage';
@@ -16,23 +18,62 @@ import { CitizenDashboardPage } from '../pages/citizen/CitizenDashboardPage';
 import { NewComplaintPage } from '../pages/citizen/NewComplaintPage';
 import { MyComplaintsPage } from '../pages/citizen/MyComplaintsPage';
 
-// Officer Pages
+// Officer & Chairman & Admin Pages
 import { OfficerLoginPage } from '../pages/officer/OfficerLoginPage';
 import { OfficerDashboardPage } from '../pages/officer/OfficerDashboardPage';
 import { ComplaintVerificationPage } from '../pages/officer/ComplaintVerificationPage';
-
-// Chairman Pages
 import { ChairmanDashboardPage } from '../pages/chairman/ChairmanDashboardPage';
+import { AdminStaffPage } from '../pages/admin/AdminStaffPage';
 
-/**
- * Role guard. Sends the visitor to the right sign-in page (where the
- * one-click demo logins live) instead of showing another role's data.
- */
-const RequireRole = ({ roles, redirectTo, children }) => {
+const AccessDeniedView = () => {
+  const { lang } = useLanguage();
   const { user } = useAuth();
+  return (
+    <div className="page-container-narrow">
+      <div className="card text-center space-y-4">
+        <h1 className="text-2xl font-bold text-ink">
+          {lang === 'si' ? 'ප්‍රවේශ අවසර නොමැත' : 'Access Restricted'}
+        </h1>
+        <p className="text-base text-ink-muted">
+          {lang === 'si'
+            ? 'මෙම පිටුවට පිවිසීමට ඔබගේ ගිණුමට අදාළ අවසරය නොමැත. කරුණාකර පරිපාලකගෙන් විමසන්න.'
+            : 'Your current role does not have permission to view this portal. Contact the System Administrator if you need access.'}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link to={defaultDashboardFor(user)} className="btn-primary">
+            {lang === 'si' ? 'මගේ පුවරුවට යන්න' : 'Go to My Portal'}
+          </Link>
+          <Link to="/" className="btn-secondary">
+            {lang === 'si' ? 'මුල් පිටුව' : 'Home'}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const RequireCitizen = ({ children }) => {
+  const { user, authReady, roleKey } = useAuth();
   const location = useLocation();
-  if (!user || !roles.includes(user.role)) {
-    return <Navigate to={redirectTo} replace state={{ from: location.pathname }} />;
+  if (!authReady) return null;
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+  if (roleKey !== 'citizen') {
+    return <AccessDeniedView />;
+  }
+  return children;
+};
+
+const RequireStaffPermission = ({ permissions, children }) => {
+  const { user, authReady, canAny } = useAuth();
+  const location = useLocation();
+  if (!authReady) return null;
+  if (!user) {
+    return <Navigate to="/staff/login" replace state={{ from: location.pathname }} />;
+  }
+  if (!canAny(permissions)) {
+    return <AccessDeniedView />;
   }
   return children;
 };
@@ -47,35 +88,64 @@ export const AppRoutes = () => {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/faq" element={<FaqPage />} />
 
-      {/* Citizen Routes */}
+      {/* Citizen Auth & Routes */}
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/submit" element={<NewComplaintPage />} />
       <Route path="/complaint/new" element={<NewComplaintPage />} />
       <Route
         path="/citizen/dashboard"
-        element={<RequireRole roles={['citizen']} redirectTo="/login"><CitizenDashboardPage /></RequireRole>}
+        element={
+          <RequireCitizen>
+            <CitizenDashboardPage />
+          </RequireCitizen>
+        }
       />
       <Route
         path="/citizen/my-complaints"
-        element={<RequireRole roles={['citizen']} redirectTo="/login"><MyComplaintsPage /></RequireRole>}
+        element={
+          <RequireCitizen>
+            <MyComplaintsPage />
+          </RequireCitizen>
+        }
       />
 
-      {/* Officer Routes (the chairman may also view them for oversight) */}
+      {/* Staff & Admin Auth */}
+      <Route path="/staff/login" element={<OfficerLoginPage />} />
       <Route path="/officer/login" element={<OfficerLoginPage />} />
+
+      {/* Staff Portals guarded by RBAC permissions */}
       <Route
         path="/officer/dashboard"
-        element={<RequireRole roles={['officer', 'chairman']} redirectTo="/officer/login"><OfficerDashboardPage /></RequireRole>}
+        element={
+          <RequireStaffPermission permissions={['complaints.update', 'complaints.view_all']}>
+            <OfficerDashboardPage />
+          </RequireStaffPermission>
+        }
       />
       <Route
         path="/officer/verification"
-        element={<RequireRole roles={['officer', 'chairman']} redirectTo="/officer/login"><ComplaintVerificationPage /></RequireRole>}
+        element={
+          <RequireStaffPermission permissions={['complaints.verify']}>
+            <ComplaintVerificationPage />
+          </RequireStaffPermission>
+        }
       />
-
-      {/* Chairman Routes */}
       <Route
         path="/chairman/dashboard"
-        element={<RequireRole roles={['chairman']} redirectTo="/login"><ChairmanDashboardPage /></RequireRole>}
+        element={
+          <RequireStaffPermission permissions={['analytics.view']}>
+            <ChairmanDashboardPage />
+          </RequireStaffPermission>
+        }
+      />
+      <Route
+        path="/admin/staff"
+        element={
+          <RequireStaffPermission permissions={['staff.manage', 'staff.view']}>
+            <AdminStaffPage />
+          </RequireStaffPermission>
+        }
       />
 
       {/* Fallback */}

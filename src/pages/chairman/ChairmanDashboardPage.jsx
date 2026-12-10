@@ -148,7 +148,7 @@ export const ChairmanDashboardPage = () => {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-sm bg-ink text-white px-4 py-3 rounded-lg shadow-elevated flex items-start gap-3 text-base animate-fadeIn"
+          className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm bg-ink text-white px-4 py-3 rounded-lg shadow-elevated flex items-start gap-3 text-base animate-fadeIn"
         >
           <CheckCircle2 className="w-5 h-5 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{toastMessage}</span>
@@ -221,7 +221,7 @@ export const ChairmanDashboardPage = () => {
       </section>
 
       {/* KPIs */}
-      <section aria-label={t('ui.chairman.kpis')} className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+      <section aria-label={t('ui.chairman.kpis')} className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
         <StatTile label={t('ui.chairman.total')} value={formatNumber(total, lang)} dot="bg-slate-500" />
         <StatTile label={t('officer.inProgress')} value={formatNumber(inProgress, lang)} dot="bg-amber-600" />
         <StatTile
@@ -272,7 +272,7 @@ export const ChairmanDashboardPage = () => {
                   <BarChart data={categoryChartData} layout="vertical" margin={{ left: 0, right: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} horizontal={false} />
                     <XAxis type="number" {...axisProps} allowDecimals={false} />
-                    <YAxis type="category" dataKey="name" {...axisProps} width={110} />
+                    <YAxis type="category" dataKey="name" {...axisProps} width={96} tickFormatter={(v) => (v.length > 13 ? `${v.slice(0, 12)}…` : v)} />
                     <Tooltip />
                     <Bar dataKey="value" name={t('ui.chairman.complaints')} radius={[0, 6, 6, 0]}>
                       {categoryChartData.map((entry, index) => (
@@ -336,7 +336,7 @@ export const ChairmanDashboardPage = () => {
               <BarChart data={deptChartData} layout="vertical" margin={{ left: 0, right: 16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} horizontal={false} />
                 <XAxis type="number" {...axisProps} allowDecimals={false} />
-                <YAxis type="category" dataKey="name" {...axisProps} width={150} tickFormatter={(v) => (v.length > 22 ? `${v.slice(0, 21)}…` : v)} />
+                <YAxis type="category" dataKey="name" {...axisProps} width={118} tickFormatter={(v) => (v.length > 16 ? `${v.slice(0, 15)}…` : v)} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
                 <Bar dataKey="total" name={t('ui.chairman.total')} fill={CHART.primary} radius={[0, 4, 4, 0]} />

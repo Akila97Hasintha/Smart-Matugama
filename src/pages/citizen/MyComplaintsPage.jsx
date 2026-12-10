@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import { useComplaints } from '../../context/ComplaintContext';
+import { normalizePhone } from '../../services/localBackend';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PriorityBadge } from '../../components/common/PriorityBadge';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -13,6 +15,7 @@ import { Search, PlusCircle, MapPin, ChevronRight, ArrowUpDown, SearchX } from '
 
 export const MyComplaintsPage = () => {
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
   const { complaints } = useComplaints();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -20,8 +23,13 @@ export const MyComplaintsPage = () => {
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [sortOrder, setSortOrder] = useState('desc');
 
+  const userPhoneNorm = normalizePhone(user?.phone || '');
+  const ownComplaints = complaints.filter(
+    (c) => !userPhoneNorm || normalizePhone(c.citizenPhone) === userPhoneNorm
+  );
+
   const term = searchTerm.trim().toLowerCase();
-  const filtered = complaints
+  const filtered = ownComplaints
     .filter((c) => {
       const matchesSearch =
         !term ||

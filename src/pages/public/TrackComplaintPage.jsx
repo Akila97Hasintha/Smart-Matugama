@@ -66,18 +66,18 @@ export const TrackComplaintPage = () => {
     showComplaint(trackingInput);
   };
 
-  const handleFeedbackSubmit = (e) => {
+  const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
-    if (currentComplaint) addFeedback(currentComplaint.id, feedbackRating, feedbackComment);
+    if (currentComplaint) await addFeedback(currentComplaint.id, feedbackRating, feedbackComment);
   };
 
-  const handleReopenSubmit = (e) => {
+  const handleReopenSubmit = async (e) => {
     e.preventDefault();
     if (!reopenReason.trim()) {
       setReopenError(t('ui.track.reopenReasonRequired'));
       return;
     }
-    reopenComplaint(currentComplaint.id, reopenReason.trim());
+    await reopenComplaint(currentComplaint.id, reopenReason.trim());
     setIsReopenOpen(false);
     setReopenReason('');
     setReopenError('');
@@ -245,7 +245,7 @@ export const TrackComplaintPage = () => {
                     </div>
                   )}
                   <div className="relative">
-                    <div className="absolute top-5 left-[12.5%] right-[12.5%] h-1 bg-slate-200 rounded-full" aria-hidden="true">
+                    <div className="absolute top-4 sm:top-5 left-[12.5%] right-[12.5%] h-1 bg-slate-200 rounded-full" aria-hidden="true">
                       <div
                         className="h-full bg-primary rounded-full transition-all duration-500"
                         style={{ width: `${(activeStep / (STEPS.length - 1)) * 100}%` }}
@@ -258,7 +258,7 @@ export const TrackComplaintPage = () => {
                         return (
                           <li key={key} className="flex flex-col items-center" aria-current={isCurrent ? 'step' : undefined}>
                             <span
-                              className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold ${
+                              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold ${
                                 isDone
                                   ? 'bg-primary text-white'
                                   : isCurrent
@@ -266,9 +266,9 @@ export const TrackComplaintPage = () => {
                                   : 'bg-white border-2 border-slate-300 text-ink-subtle'
                               }`}
                             >
-                              {isDone ? <Check className="w-5 h-5" aria-hidden="true" /> : idx + 1}
+                              {isDone ? <Check className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" /> : idx + 1}
                             </span>
-                            <span className={`text-sm mt-2 px-0.5 ${idx <= activeStep ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
+                            <span className={`text-[11px] sm:text-sm mt-2 px-0.5 leading-tight ${idx <= activeStep ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
                               {t(`ui.track.steps.${key}`)}
                             </span>
                           </li>

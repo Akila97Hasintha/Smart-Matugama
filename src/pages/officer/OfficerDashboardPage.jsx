@@ -19,7 +19,7 @@ const PRIORITIES = ['critical', 'high', 'medium', 'low'];
 
 export const OfficerDashboardPage = () => {
   const { lang, t } = useLanguage();
-  const { user } = useAuth();
+  const { user, can } = useAuth();
   const { complaints, updateComplaintStatus, markAsDuplicate } = useComplaints();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,29 +77,31 @@ export const OfficerDashboardPage = () => {
     toastTimer.current = window.setTimeout(() => setToast(''), 4000);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (!activeComplaint) return;
 
-    if (newStatus === 'duplicate') {
-      // Bug fix: "duplicate" is no longer saved as an unknown status without a primary ID
-      const primary = duplicatePrimaryId.trim().toUpperCase();
-      if (!primary) return setDuplicateError(t('ui.officer.errDuplicateRequired'));
-      if (primary === activeComplaint.id) return setDuplicateError(t('ui.officer.errDuplicateSelf'));
-      if (!complaints.some((c) => c.id === primary)) return setDuplicateError(t('ui.officer.errDuplicateNotFound'));
-      markAsDuplicate(activeComplaint.id, primary, officerName);
-    } else {
-      updateComplaintStatus(
-        activeComplaint.id,
-        newStatus,
-        officerNote.trim() || t('ui.officer.defaultNote'),
-        evidencePhoto || null,
-        assignedDept,
-        officerName
-      );
+    try {
+      if (newStatus === 'duplicate') {
+        const primary = duplicatePrimaryId.trim().toUpperCase();
+        if (!primary) return setDuplicateError(t('ui.officer.errDuplicateRequired'));
+        if (primary === activeComplaint.id) return setDuplicateError(t('ui.officer.errDuplicateSelf'));
+        if (!complaints.some((c) => c.id === primary)) return setDuplicateError(t('ui.officer.errDuplicateNotFound'));
+        await markAsDuplicate(activeComplaint.id, primary);
+      } else {
+        await updateComplaintStatus(
+          activeComplaint.id,
+          newStatus,
+          officerNote.trim() || t('ui.officer.defaultNote'),
+          evidencePhoto || null,
+          assignedDept
+        );
+      }
+      showToast(t('ui.officer.saved').replace('{id}', activeComplaint.id));
+      closeManage();
+    } catch (err) {
+      showToast(err?.message || 'Could not save update.');
     }
-    showToast(t('ui.officer.saved').replace('{id}', activeComplaint.id));
-    closeManage();
   };
 
   const ManageButton = ({ complaint }) => (
@@ -118,7 +120,7 @@ export const OfficerDashboardPage = () => {
   return (
     <div className="page-container space-y-6">
       {toast && (
-        <div role="status" className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-sm bg-ink text-white px-4 py-3 rounded-lg shadow-elevated flex items-start gap-3 text-base animate-fadeIn">
+        <div role="status" className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm bg-ink text-white px-4 py-3 rounded-lg shadow-elevated flex items-start gap-3 text-base animate-fadeIn">
           <CheckCircle2 className="w-5 h-5 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{toast}</span>
         </div>
@@ -129,10 +131,12 @@ export const OfficerDashboardPage = () => {
         title={t('officer.portalTitle')}
         subtitle={`${officerName} · ${pick(getDepartment(user?.department || 'dept-health'), 'name', lang)}`}
         actions={
-          <Link to="/officer/verification" className="btn-primary">
-            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-            <span>{t('officer.antiSpamHub')}</span>
-          </Link>
+          can('complaints.verify') && (
+            <Link to="/officer/verification" className="btn-primary w-full sm:w-auto">
+              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+              <span>{t('officer.antiSpamHub')}</span>
+            </Link>
+          )
         }
       />
 

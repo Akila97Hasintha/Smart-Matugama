@@ -88,13 +88,13 @@ export const NewComplaintPage = () => {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (currentStep < 4) {
       if (validateStep(currentStep)) goToStep(currentStep + 1);
       return;
     }
-    const created = addComplaint(
+    const created = await addComplaint(
       {
         ...formData,
         titleEn: formData.title,

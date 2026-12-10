@@ -13,12 +13,14 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-slate-50 text-ink antialiased font-sans text-base;
     font-family: 'Inter', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
     line-height: 1.5;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -280,5 +282,6 @@ table { border-collapse:separate; border-spacing:0; }
 thead { background:#edf5f0; }
 tbody tr:hover { background:#f3faf6; }
 footer { border-top:1px solid var(--civic-line); }
-@media(max-width:767px) { section.relative.w-full.overflow-hidden { width:calc(100% - 20px); margin-top:10px; border-radius:20px; } .card,.card-flat,.card-interactive { border-radius:16px; } header.sticky .h-18 { gap:6px; } header.sticky .h-18 > div:first-child { min-width:0; } header.sticky .h-18 > div:first-child > a:nth-of-type(2) { display:none; } header.sticky .h-18 > div:first-child > div[aria-hidden=true] { display:none; } }
+@media(max-width:1023px) { section.relative.w-full.overflow-hidden h1::after { margin-left:auto; margin-right:auto; } }
+@media(max-width:767px) { section.relative.w-full.overflow-hidden { width:calc(100% - 16px); margin-top:10px; border-radius:20px; } .card,.card-flat,.card-interactive { border-radius:16px; } .page-container,.page-container-narrow { padding-top:1.25rem; padding-bottom:2rem; } }
 @media(prefers-reduced-motion:reduce) { .card-interactive:hover { transform:none; } }

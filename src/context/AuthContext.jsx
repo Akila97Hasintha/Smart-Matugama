@@ -1,110 +1,155 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {
+  apiRequest,
+  getBackendMode,
+  getStoredToken,
+  setStoredToken,
+  subscribeBackendMode
+} from '../services/api';
+import { hasAnyPermission, hasPermission, isStaffRole, normalizeRole } from '../data/roles';
 
 const AuthContext = createContext();
+const AUTH_USER_KEY = 'smart_mathugama_auth';
 
-export const DEMO_USERS = {
-  citizen: {
-    id: 'user-kasun-perera',
-    name: 'Kasun Perera',
-    nameSi: 'කසුන් පෙරේරා',
-    phone: '077 123 4567',
-    email: 'kasun.perera@example.lk',
-    role: 'citizen',
-    gnDivision: '792',
-    village: 'Mathugama Town',
-    road: 'Hospital Road',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'
-  },
-  officer: {
-    id: 'officer-nimal',
-    name: 'Dr. Nimal Jayawardena (PHI)',
-    nameSi: 'වෛද්‍ය නිමල් ජයවර්ධන (ම.සෞ.ප.)',
-    phone: '071 456 7890',
-    email: 'nimal.jayawardena@ps.gov.lk',
-    role: 'officer',
-    department: 'dept-health',
-    title: 'Senior Public Health & Verification Officer',
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80'
-  },
-  chairman: {
-    id: 'chairman-matugama',
-    name: 'Hon. Chairman - Matugama PS',
-    nameSi: 'ගරු සභාපතිතුමා - මතුගම ප්‍රා.ස.',
-    phone: '034 224 7220',
-    email: 'chairman@matugama.ps.gov.lk',
-    role: 'chairman',
-    title: 'Executive Chairman, Matugama Pradeshiya Sabha',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80'
+const readSavedUser = () => {
+  try {
+    const saved = localStorage.getItem(AUTH_USER_KEY);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
   }
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('smart_mathugama_auth');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return DEMO_USERS.citizen;
-      }
-    }
-    // Default logged in as demo citizen Kasun Perera (matching the user's mockup image)
-    return DEMO_USERS.citizen;
-  });
+  const [user, setUser] = useState(readSavedUser);
+  const [authReady, setAuthReady] = useState(false);
+  const [backendMode, setBackendMode] = useState(getBackendMode);
+
+  useEffect(() => subscribeBackendMode(setBackendMode), []);
 
   useEffect(() => {
     if (user) {
-      localStorage.setItem('smart_mathugama_auth', JSON.stringify(user));
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
     } else {
-      localStorage.removeItem('smart_mathugama_auth');
+      localStorage.removeItem(AUTH_USER_KEY);
     }
   }, [user]);
 
-  const login = (role = 'citizen', customDetails = {}) => {
-    if (role === 'officer') {
-      setUser({ ...DEMO_USERS.officer, ...customDetails });
-    } else if (role === 'chairman') {
-      setUser({ ...DEMO_USERS.chairman, ...customDetails });
-    } else {
-      setUser({ ...DEMO_USERS.citizen, ...customDetails });
+  const refreshMe = useCallback(async () => {
+    const token = getStoredToken();
+    if (!token) {
+      setUser(null);
+      setAuthReady(true);
+      return null;
     }
+    try {
+      const res = await apiRequest('GET', '/api/auth/me');
+      setUser(res.user);
+      setAuthReady(true);
+      return res.user;
+    } catch {
+      setStoredToken('');
+      setUser(null);
+      setAuthReady(true);
+      return null;
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshMe();
+  }, [refreshMe]);
+
+  const requestCitizenOtp = async (phone) => {
+    return apiRequest('POST', '/api/auth/citizen/request-otp', { phone });
   };
 
-  const registerCitizen = (citizenData) => {
-    const newUser = {
-      id: `user-${Date.now()}`,
-      name: citizenData.fullName || 'Citizen User',
-      nameSi: citizenData.fullName || 'පුරවැසියා',
-      phone: citizenData.mobileNumber || '077 000 0000',
-      email: citizenData.email || '',
-      role: 'citizen',
-      gnDivision: citizenData.gnDivision || '792',
-      village: citizenData.village || '',
-      road: citizenData.road || '',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'
-    };
-    setUser(newUser);
-    return newUser;
+  const verifyCitizenOtp = async ({ phone, otp, fullName, gnDivision, village, road }) => {
+    const res = await apiRequest('POST', '/api/auth/citizen/verify-otp', {
+      phone,
+      otp,
+      fullName,
+      gnDivision,
+      village,
+      road
+    });
+    setStoredToken(res.token);
+    setUser(res.user);
+    return res.user;
+  };
+
+  const registerCitizen = async (citizenData) => {
+    const res = await apiRequest('POST', '/api/auth/citizen/register', citizenData);
+    setStoredToken(res.token);
+    setUser(res.user);
+    return res.user;
+  };
+
+  const updateProfile = async (profileData) => {
+    const res = await apiRequest('PATCH', '/api/auth/profile', profileData);
+    setUser(res.user);
+    return res.user;
+  };
+
+  const loginStaff = async (identifier, password) => {
+    const res = await apiRequest('POST', '/api/auth/staff/login', { identifier, password });
+    setStoredToken(res.token);
+    setUser(res.user);
+    return res.user;
   };
 
   const logout = () => {
+    setStoredToken('');
     setUser(null);
   };
 
-  const switchRole = (role) => {
-    if (role === 'officer') {
-      setUser(DEMO_USERS.officer);
-    } else if (role === 'chairman') {
-      setUser(DEMO_USERS.chairman);
-    } else if (role === 'citizen') {
-      setUser(DEMO_USERS.citizen);
-    } else {
-      setUser(null);
+  // Demo quick-switch helper used by PrototypeNoticeBanner
+  const switchRole = async (role) => {
+    if (!role || role === 'guest') {
+      logout();
+      return null;
     }
+    if (role === 'citizen') {
+      const otpRes = await requestCitizenOtp('0771234567');
+      return verifyCitizenOtp({ phone: '0771234567', otp: otpRes.demoOtp });
+    }
+    if (role === 'admin') {
+      return loginStaff('admin@matugama.ps.gov.lk', 'admin123');
+    }
+    if (role === 'chairman') {
+      return loginStaff('chairman@matugama.ps.gov.lk', 'chairman123');
+    }
+    if (role === 'field_officer') {
+      return loginStaff('works.kamal@ps.gov.lk', 'officer123');
+    }
+    // verification_officer or legacy 'officer'
+    return loginStaff('officer.nimal@ps.gov.lk', 'officer123');
   };
 
+  const can = (permission) => hasPermission(user, permission);
+  const canAny = (permissions) => hasAnyPermission(user, permissions);
+  const isStaff = Boolean(user && isStaffRole(user.role));
+  const roleKey = user ? normalizeRole(user.role) : 'guest';
+
   return (
-    <AuthContext.Provider value={{ user, login, registerCitizen, logout, switchRole, DEMO_USERS }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        authReady,
+        backendMode,
+        roleKey,
+        isStaff,
+        can,
+        canAny,
+        requestCitizenOtp,
+        verifyCitizenOtp,
+        registerCitizen,
+        updateProfile,
+        loginStaff,
+        refreshMe,
+        logout,
+        switchRole
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

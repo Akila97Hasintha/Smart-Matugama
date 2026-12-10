@@ -44,26 +44,26 @@ export const ComplaintVerificationPage = () => {
     setMessage(null);
   };
 
-  const handleApprove = () => {
-    verifyComplaint(selected.id, true, verificationNotes.trim() || t('ui.verify.defaultApproveNote'), officerName);
+  const handleApprove = async () => {
+    await verifyComplaint(selected.id, true, verificationNotes.trim() || t('ui.verify.defaultApproveNote'));
     setMessage({ type: 'success', text: t('ui.verify.approved').replace('{id}', selected.id) });
     setVerificationNotes('');
   };
 
-  const handleReject = (e) => {
+  const handleReject = async (e) => {
     e.preventDefault();
     if (!rejectionReason.trim()) {
       setRejectionError(t('ui.verify.errReason'));
       return;
     }
-    verifyComplaint(selected.id, false, rejectionReason.trim(), officerName);
+    await verifyComplaint(selected.id, false, rejectionReason.trim());
     setIsRejectMode(false);
     setRejectionReason('');
     setMessage({ type: 'info', text: t('ui.verify.rejectedMsg').replace('{id}', selected.id) });
   };
 
-  const confirmLink = () => {
-    markAsDuplicate(selected.id, linkTarget, officerName);
+  const confirmLink = async () => {
+    await markAsDuplicate(selected.id, linkTarget);
     setMessage({ type: 'info', text: t('ui.verify.linkedMsg').replace('{id}', selected.id).replace('{primary}', linkTarget) });
     setLinkTarget(null);
   };

@@ -82,9 +82,9 @@ export const RegisterPage = () => {
     }
   };
 
-  const handleOtpVerified = () => {
+  const handleOtpVerified = async () => {
     setIsOtpOpen(false);
-    registerCitizen(formData);
+    await registerCitizen(formData);
     navigate('/citizen/dashboard');
   };
 

@@ -124,40 +124,40 @@ export const HomePage = () => {
         </div>
 
         {/* Hero Top Content: Left Column (5 cols) & Right Floating 3x2 Grid (7 cols) */}
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-10 sm:pt-16 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pt-8 sm:pt-14 pb-6 sm:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
           {/* Left Column (5 cols) */}
-          <div className="lg:col-span-5 text-white space-y-4 sm:space-y-5">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#D9F99D] tracking-tight leading-none uppercase drop-shadow-sm">
+          <div className="lg:col-span-5 text-white space-y-3 sm:space-y-5 text-center lg:text-left">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#D9F99D] tracking-tight leading-none uppercase drop-shadow-sm">
               SMART<br />MATHUGAMA
             </h1>
-            <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-snug font-sinhala drop-shadow-sm">
+            <p className="text-lg sm:text-2xl lg:text-3xl font-bold text-white leading-snug font-sinhala drop-shadow-sm">
               මතුගම ජනතා සේවා පැමිණිලි කළමනාකරණ පද්ධතිය
             </p>
-            <p className="text-base sm:text-lg text-emerald-100/90 font-medium leading-relaxed drop-shadow-xs">
+            <p className="text-sm sm:text-lg text-emerald-100/90 font-medium leading-relaxed drop-shadow-xs">
               Smart Citizen Complaint Management System
             </p>
           </div>
 
           {/* Right Column (7 cols) – Floating 3x2 Category Grid */}
           <div className="lg:col-span-7 flex justify-center lg:justify-end">
-            <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 max-w-2xl">
+            <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 max-w-2xl">
               {HERO_CATEGORIES.map((cat) => (
                 <Link
                   key={cat.id}
                   to={`/submit?category=${cat.id}`}
-                  className="bg-white/95 hover:bg-white rounded-xl shadow-lg hover:shadow-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center transition-all duration-200 hover:-translate-y-1 group border border-white/60 min-h-[118px] sm:min-h-[130px]"
+                  className="bg-white/95 hover:bg-white rounded-xl shadow-lg hover:shadow-xl p-3 sm:p-5 flex flex-col items-center justify-center text-center transition-all duration-200 hover:-translate-y-1 group border border-white/60 min-h-[106px] sm:min-h-[130px]"
                 >
                   <span
-                    className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 mb-2.5 transition-transform duration-200 group-hover:scale-110"
+                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 mb-2 transition-transform duration-200 group-hover:scale-110"
                     style={{ backgroundColor: cat.bgColor }}
                     aria-hidden="true"
                   >
-                    <cat.icon className="w-6 h-6" style={{ color: cat.iconColor }} />
+                    <cat.icon className="w-5 h-5 sm:w-6 sm:h-6" style={{ color: cat.iconColor }} />
                   </span>
-                  <span className="text-sm font-bold text-slate-900 group-hover:text-[#0A5C36] transition-colors leading-tight">
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0A5C36] transition-colors leading-tight">
                     {cat.titleSi}
                   </span>
-                  <span className="text-xs text-slate-500 font-medium mt-1 leading-tight">
+                  <span className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1 leading-tight">
                     {cat.titleEn}
                   </span>
                 </Link>

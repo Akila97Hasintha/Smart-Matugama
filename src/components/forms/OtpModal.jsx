@@ -5,24 +5,27 @@ import { ShieldCheck, Sparkles, AlertCircle, ArrowRight, RefreshCw } from 'lucid
 
 const EMPTY = ['', '', '', '', '', ''];
 
-export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
+export const OtpModal = ({ isOpen, phone, expectedOtp, onResend, onVerify, onClose }) => {
   const { t } = useLanguage();
   const [digits, setDigits] = useState(EMPTY);
   const [mockGeneratedCode, setMockGeneratedCode] = useState('742819');
   const [timer, setTimer] = useState(45);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const inputsRef = useRef([]);
 
   const newCode = () => Math.floor(100000 + Math.random() * 900000).toString();
+  const displayOtp = expectedOtp || mockGeneratedCode;
 
   useEffect(() => {
     if (isOpen) {
-      setMockGeneratedCode(newCode());
+      if (!expectedOtp) setMockGeneratedCode(newCode());
       setDigits(EMPTY);
       setTimer(45);
       setError('');
+      setSubmitting(false);
     }
-  }, [isOpen]);
+  }, [isOpen, expectedOtp]);
 
   useEffect(() => {
     if (!isOpen || timer <= 0) return undefined;
@@ -35,7 +38,6 @@ export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
   const handleDigitChange = (index, raw) => {
     const value = raw.replace(/\D/g, '');
     if (value.length > 1) {
-      // Paste or autofill of several digits
       const next = [...digits];
       value.slice(0, 6 - index).split('').forEach((d, i) => { next[index + i] = d; });
       setDigits(next);
@@ -55,14 +57,32 @@ export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
     if (e.key === 'ArrowRight' && index < 5) focusBox(index + 1);
   };
 
-  const handleSubmit = (e) => {
+  const handleResend = async () => {
+    setTimer(45);
+    setError('');
+    if (onResend) {
+      await onResend();
+    } else {
+      setMockGeneratedCode(newCode());
+    }
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const entered = digits.join('');
     if (entered.length < 6) {
       setError(t('ui.otp.errIncomplete'));
       return;
     }
-    onVerify(entered);
+    try {
+      setSubmitting(true);
+      setError('');
+      await onVerify(entered);
+    } catch (err) {
+      setError(err?.message || 'Invalid OTP');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -80,13 +100,13 @@ export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
     >
       <div className="alert-warning">
         <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 space-y-2 min-w-0">
           <p className="font-semibold">{t('auth.otpNotice')}</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
-              {t('ui.otp.simulatedCode')} <strong className="font-mono text-base">{mockGeneratedCode}</strong>
+              {t('ui.otp.simulatedCode')} <strong className="font-mono text-base">{displayOtp}</strong>
             </span>
-            <button type="button" onClick={() => setDigits(mockGeneratedCode.split(''))} className="btn-ghost btn-sm">
+            <button type="button" onClick={() => setDigits(displayOtp.split(''))} className="btn-ghost btn-sm">
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <span>{t('ui.otp.autoFill')}</span>
             </button>
@@ -97,7 +117,7 @@ export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
       <form onSubmit={handleSubmit} className="space-y-4">
         <fieldset>
           <legend className="field-label">{t('auth.enterOtp')}</legend>
-          <div className="flex justify-between sm:justify-center gap-2">
+          <div className="grid grid-cols-6 gap-1.5 sm:gap-2 max-w-xs mx-auto">
             {digits.map((digit, idx) => (
               <input
                 key={idx}
@@ -112,7 +132,7 @@ export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
                 onChange={(e) => handleDigitChange(idx, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
                 onFocus={(e) => e.target.select()}
-                className="w-11 h-13 sm:w-12 sm:h-14 text-center font-mono text-xl font-semibold rounded-lg border border-slate-400 bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full h-12 sm:h-14 text-center font-mono text-lg sm:text-xl font-semibold rounded-lg border border-slate-400 bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             ))}
           </div>
@@ -125,7 +145,7 @@ export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
           </p>
         )}
 
-        <button type="submit" className="btn-primary btn-lg w-full">
+        <button type="submit" disabled={submitting} className="btn-primary btn-lg w-full">
           <span>{t('auth.verifyAndComplete')}</span>
           <ArrowRight className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -136,7 +156,7 @@ export const OtpModal = ({ isOpen, phone, onVerify, onClose }) => {
           ) : (
             <button
               type="button"
-              onClick={() => { setTimer(45); setMockGeneratedCode(newCode()); }}
+              onClick={handleResend}
               className="btn-ghost btn-sm -ml-3"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
